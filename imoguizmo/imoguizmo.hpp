@@ -22,19 +22,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+#pragma once
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <cmath>
 #include <cstring>
-#include <vector>
-#include <algorithm>
-#include "imoguizmo.h"
 
-namespace sofaimgui::widget {
+namespace imoguizmo {
 
 namespace internal {
 
-static struct Config {
+static constexpr struct Config {
     float mX = 0.f;
     float mY = 0.f;
     float mSize = 100.f;
@@ -42,7 +40,7 @@ static struct Config {
     ImVec4 hoverColor{1.0f, 0.5f, 0.0f, 1.0f};
 } config;
 
-ImVec4 multiply(const float* const m, const ImVec4& v)
+inline ImVec4 multiply(const float* const m, const ImVec4& v)
 {
     const float x = m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12] * v.w;
     const float y = m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13] * v.w;
@@ -51,7 +49,8 @@ ImVec4 multiply(const float* const m, const ImVec4& v)
     return { x, y, z, w };
 }
 
-void multiply(const float* const l, const float* const r, float* out)
+
+inline void multiply(const float* const l, const float* const r, float* out)
 {
     out[0] = l[0] * r[0] + l[1] * r[4] + l[2] * r[8] + l[3] * r[12];
     out[1] = l[0] * r[1] + l[1] * r[5] + l[2] * r[9] + l[3] * r[13];
@@ -74,16 +73,17 @@ void multiply(const float* const l, const float* const r, float* out)
     out[15] = l[12] * r[3] + l[13] * r[7] + l[14] * r[11] + l[15] * r[15];
 }
 
-bool circleContainsPoint(const ImVec2& center, const float& radius, const ImVec2& p)
+
+inline bool circleContainsPoint(const ImVec2& center, const float& radius, const ImVec2& p)
 {
     ImVec2 distanceVec = ImVec2(center.x - p.x, center.y - p.y);
     const float distanceSqr = ImLengthSqr(distanceVec);
     return (distanceSqr <= radius * radius);
 }
 
-bool drawEllipse(float* viewProjection, const ImVec2& center,
-                        const ImVec4& axis2, const ImVec4& axis1, const ImU32& color, const float& thickness,
-                        const bool& hoverable, const bool& isClicked)
+inline bool drawEllipse(float* viewProjection, const ImVec2& center,
+                const ImVec4& axis2, const ImVec4& axis1, const ImU32& color, const float& thickness,
+                const bool& hoverable, const bool& isClicked)
 {
     bool isHovered = false;
     ImVec2 mousePos = ImGui::GetMousePos();
@@ -120,7 +120,7 @@ bool drawEllipse(float* viewProjection, const ImVec2& center,
     return isHovered;
 }
 
-bool drawPositiveLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color, const float radius, const float thickness, const char* text)
+inline bool drawPositiveLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color, const float radius, const float thickness, const char* text)
 {
     bool isHovered = false;
     ImVec2 mousePos = ImGui::GetMousePos();
@@ -139,7 +139,7 @@ bool drawPositiveLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color
     return isHovered;
 }
 
-bool drawNegativeLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color, const float radius, const float thickness, const char* text)
+inline bool drawNegativeLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color, const float radius, const float thickness, const char* text)
 {
     bool isHovered = false;
     ImVec2 mousePos = ImGui::GetMousePos();
@@ -163,7 +163,7 @@ bool drawNegativeLine(const ImVec2 center, const ImVec2 axis, const ImVec4 color
     return isHovered;
 }
 
-ImVec4 blendColor(const ImVec4& color1, const ImVec4& color2, const float& w)
+inline ImVec4 blendColor(const ImVec4& color1, const ImVec4& color2, const float& w)
 {
     return ImVec4((1 - w) * color1.x + w * color2.x,
                  (1 - w) * color1.y + w * color2.y,
@@ -174,7 +174,7 @@ ImVec4 blendColor(const ImVec4& color1, const ImVec4& color2, const float& w)
 
 } // namespace internal
 
-static struct Config {
+static constexpr struct Config {
     // in relation to half the rect size
     float lineThicknessScale = 0.015f;
     float axisLengthScale = 0.13f;
@@ -187,19 +187,30 @@ static struct Config {
     ImVec4 zCircleBackColor{0.2f, 0.35f, 0.6f, 1.f};
 } config;
 
-void SetRect(const float x, const float y, const float size)
+/// @brief Set the center and size of the gizmo (square). Should be called before drawing the gizmo. 
+/// @param x center x
+/// @param y center y
+/// @param size size of the square
+inline void SetRect(const float x, const float y, const float size)
 {
     internal::config.mX = x;
     internal::config.mY = y;
     internal::config.mSize = size;
 }
 
-void SetDrawList(ImDrawList* drawlist)
+
+/// @brief Set the draw list to use for rendering the gizmo. If nullptr is passed, the current window's draw list will be used.
+/// @param drawlist 
+inline void SetDrawList(ImDrawList* drawlist = nullptr)
 {
     internal::config.mDrawList = drawlist ? drawlist : ImGui::GetWindowDrawList();
 }
 
-void DrawFrameGizmo(float* const viewMatrix, const float* const projectionMatrix, bool* axisClicked)
+/// @brief Draw a frame gizmo (with positive and negative axes).
+/// @param viewMatrix pointer to the view matrix (16 floats)
+/// @param projectionMatrix pointer to the projection matrix (16 floats)
+/// @param axisClicked output array of 6 booleans indicating which axis was clicked (+X, +Y, +Z, -X, -Y, -Z)
+inline void DrawFrameGizmo(float* const viewMatrix, const float* const projectionMatrix, bool* axisClicked)
 {
     const float size = internal::config.mSize;
     const float hSize = size * 0.5f;
@@ -264,7 +275,11 @@ void DrawFrameGizmo(float* const viewMatrix, const float* const projectionMatrix
     internal::config.mDrawList = nullptr;
 }
 
-void DrawOrientationGizmo(float* const viewMatrix, const float* const projectionMatrix, bool* axisClicked)
+/// @brief Draw an orientation gizmo.
+/// @param viewMatrix pointer to the view matrix (16 floats)
+/// @param projectionMatrix pointer to the projection matrix (16 floats)
+/// @param axisClicked output array of 3 booleans indicating which axis was clicked (X, Y, Z)
+inline void DrawOrientationGizmo(float* const viewMatrix, const float* const projectionMatrix, bool* axisClicked)
 {
     const float size = internal::config.mSize;
     const float hSize = size * 0.5f;
@@ -328,5 +343,6 @@ void DrawOrientationGizmo(float* const viewMatrix, const float* const projection
 
     internal::config.mDrawList = nullptr;
 }
+
 
 }
