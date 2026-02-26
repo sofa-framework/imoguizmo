@@ -28,11 +28,11 @@ SOFTWARE.
 #include <cmath>
 #include <cstring>
 
-namespace imoguizmo {
+namespace sofa::imoguizmo {
 
 namespace internal {
 
-static constexpr struct Config {
+static struct Config {
     float mX = 0.f;
     float mY = 0.f;
     float mSize = 100.f;
